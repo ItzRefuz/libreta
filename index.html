@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Libreta de cocina</title>
+<meta name="description" content="Libreta de apuntes para la cocina. Funciona sin internet y guarda todo en el teléfono.">
+<meta name="theme-color" content="#f7c325" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#33270a" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;font-display:swap;src:url(barlow-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Patrick Hand";font-weight:400;font-display:swap;src:url(patrick-hand-latin-400-normal.woff2) format("woff2")}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0}
+[hidden]{display:none!important}
+:root{color-scheme:light dark;--bg:light-dark(#f7c325,#33270a);--ink:light-dark(#1c1703,#fff3cf);--band:light-dark(#ffffff,#1d1809);--track:light-dark(#ece7d8,#3b3218);--paper:light-dark(#fffdf6,#efe9d9);--rule:light-dark(#cfdcea,#c5cdd2);--pen:#1b2a52;--cover:#201d17;--last:light-dark(#c42e1b,#7d1c10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1080px;margin:auto}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:clamp(30px,4.4vw,40px)}
+p{margin:8px 0 0;max-width:62ch}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #1464b4;outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chips button,.nav button,.pre button{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--ink);background:transparent;font-weight:600}
+.chips button:hover,.nav button:hover,.pre button:hover,.pre [aria-pressed=true],.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#say{min-height:28px;margin:14px 0 10px;font-weight:600;max-width:none}
+
+/* libreta */
+.book{display:grid;grid-template-columns:minmax(0,1fr) 128px;filter:none}
+.cover{background:var(--cover);border-radius:14px;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);box-shadow:10px 12px 0 rgb(0 0 0/.18);position:relative;z-index:1;perspective:1600px}
+.pg{background:var(--paper);color:var(--pen);min-height:510px;padding:18px 22px 22px;position:relative}
+.pg:first-child{border-radius:6px 0 0 6px;box-shadow:inset -14px 0 14px -14px rgb(0 0 0/.35)}
+.pg:last-child{border-radius:0 6px 6px 0;box-shadow:inset 14px 0 14px -14px rgb(0 0 0/.35)}
+.pg.div{background:var(--c);color:#fff}
+.turn{animation:turn .38s ease-out;transform-origin:left}
+@keyframes turn{from{transform:rotateY(-65deg);opacity:.4}to{transform:none;opacity:1}}
+.num{float:right;margin-left:12px;font:600 18px/1 "Barlow Condensed",sans-serif;border:2px solid currentColor;border-radius:20px;padding:5px 11px}
+.pg h2{font-size:30px}.pg h2:focus{outline:none}
+.pg h3{font:600 17px/30px Barlow,sans-serif;color:var(--c);margin-top:8px}
+.hand{font:19px/30px "Patrick Hand","Comic Sans MS",cursive;background:repeating-linear-gradient(transparent 0 29px,var(--rule) 29px 30px);margin:14px 0 0;padding:0;list-style:none;max-width:none}
+.hand li{padding-left:16px;text-indent:-16px}.hand li::before{content:"– "}
+.hand.no li{padding:0;text-indent:0}.hand.no li::before{content:none}
+.ix{display:flex;width:100%;min-height:44px;align-items:center;gap:8px;border:0;border-bottom:1px solid var(--rule);background:none;padding:0;text-align:left;font:19px/22px "Patrick Hand","Comic Sans MS",cursive}
+.ix i{flex:1;border-bottom:2px dotted currentColor;opacity:.4;height:8px;min-width:12px}
+.ix b{font-size:20px}.ix:hover{text-decoration:underline}
+.ix.hit{background:#ffe27a;color:#1c1703;box-shadow:0 0 0 4px #ffe27a}
+.div .ix{border-color:rgb(255 255 255/.35)}
+.div p{font-size:17px}.div h2{font-size:42px}.div .rng{font:600 22px/1.2 "Barlow Condensed",sans-serif;margin:6px 0 14px}
+.div h3{color:#fff;margin-top:22px}
+.tabs{display:flex;flex-direction:column;gap:5px;padding-block:20px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:0 10px 10px 0;background:var(--c);color:var(--t,#fff);font:600 18px/1.1 "Barlow Condensed",sans-serif;text-align:left;padding:0 2px 0 12px;margin-right:16px;transition:margin .2s}
+.tabs [aria-current=true]{margin-right:0}
+.nav{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:24px}
+.nav small{font-size:14px;flex:1 1 220px}
+
+/* dibujos dentro de las páginas */
+.tag{margin-top:16px;border-radius:6px;overflow:hidden;border:2px solid #1464b4;background:#fff;color:#1c1703;transform:rotate(-1.2deg)}
+.tag b{display:block;background:#1464b4;color:#fff;font:700 20px/1 "Barlow Condensed",sans-serif;padding:8px 12px}
+.tag div{display:flex;gap:10px;justify-content:space-between;align-items:baseline;padding:5px 12px;border-top:1px solid #cfdcea;font-size:14px}
+.tag span{white-space:nowrap;font:20px/1.2 "Patrick Hand",cursive;color:var(--pen);text-align:right}
+.fr{margin-top:16px;background:#cfd8dd;border-radius:10px;padding:10px;color:#1c1703}
+.fr div{background:#f3f8fb;border-bottom:5px solid #93a2ab;padding:8px 12px;font-weight:600;font-size:15px;line-height:1.25;display:flex;gap:10px;align-items:center}
+.fr div::before{content:"";flex:none;width:30px;height:20px;border-radius:3px 3px 6px 6px;background:var(--k);box-shadow:inset 0 5px 0 rgb(255 255 255/.45)}
+
+/* escribir */
+.find{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.find input{flex:1 1 150px;height:48px;border:2px solid var(--ink);border-radius:24px;background:transparent;padding:0 18px;font-size:17px}
+.find input::placeholder{color:inherit;opacity:.7}
+.find button{min-height:48px;padding:0 20px;border-radius:24px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
+.nav button:disabled{opacity:.4;cursor:default}
+.nav #ejs{flex:1 1 100%;font-size:15px;margin:0}
+.pg{color-scheme:light}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.act:empty{display:none}
+.act button{min-height:44px;padding:0 15px;border-radius:22px;border:2px solid currentColor;background:none;font-weight:600}
+.act .go{background:var(--pen);border-color:var(--pen);color:#fff}.div .act .go{background:#fff;border-color:#fff;color:var(--c)}
+.act button:disabled{opacity:.6}
+.pg :focus-visible{outline-color:var(--pen)}.div :focus-visible{outline-color:#fff}
+.hd{clear:both;display:flex;align-items:end;justify-content:space-between;border-bottom:2px solid var(--c)}
+.hd button{width:44px;height:44px;border:0;background:none;color:var(--c);font:700 30px/1 "Barlow Condensed",sans-serif;margin-bottom:-4px}
+.pg .vac{margin:0;padding:9px 0;font-size:15px;opacity:.7}
+.ix span{overflow-wrap:anywhere}.ix small{display:block;font:14px/1.3 Barlow,sans-serif;padding-bottom:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hand li{overflow-wrap:anywhere}.hand li.n{padding:0;text-indent:0}.hand li.n::before{content:none}
+.pg h2{overflow-wrap:anywhere}
+.ej{display:inline-block;margin-top:8px;border:2px solid var(--c);color:var(--c);border-radius:12px;padding:0 10px;font-size:14px;font-weight:600}
+.fl{display:block;margin-top:14px;font-size:15px;font-weight:600}
+.fl input,.fl select,.fl textarea,.nl input{display:block;width:100%;min-height:46px;margin-top:4px;border:2px solid #9db0c4;border-radius:8px;background:#fff;color:var(--pen);padding:0 12px;font:20px/1.3 "Patrick Hand","Comic Sans MS",cursive}
+.fl textarea{padding:0 12px;font-size:19px;line-height:30px;resize:vertical;min-height:210px;background:repeating-linear-gradient(#fff 0 29px,#cfdcea 29px 30px) local}
+.fl ::placeholder{color:#6d7a90;opacity:1}
+.fr2{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:12px}
+.nota{font-size:14px}.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}.ck input{width:24px;height:24px;accent-color:var(--pen)}
+.nl{display:grid;grid-template-columns:minmax(0,1fr) 38px;gap:8px;align-items:center;margin-top:6px}.nl input{margin:0}.nl b{font:20px "Patrick Hand",cursive;text-align:right}
+fieldset{border:0;padding:0;margin:14px 0 0}legend{padding:0;font-size:15px;font-weight:600}
+.sw{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.sw label{width:44px;height:44px;border-radius:10px;background:var(--k);cursor:pointer}.sw input{width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.sw label:has(:checked){outline:3px solid var(--pen);outline-offset:2px}.sw label:has(:focus-visible){outline:3px dashed var(--pen);outline-offset:3px}
+.tabs button{overflow:hidden;text-overflow:ellipsis}.tabs .mas{flex:0 0 44px;background:none;color:var(--ink);border:2px dashed var(--ink);border-left:0;font-size:26px;padding-block:0;text-align:center}
+.resp{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:22px;padding-top:18px;border-top:2px solid var(--ink)}
+.resp p{flex:1 1 260px;margin:0}
+.resp button,#conf button,#inst{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--ink);background:transparent;font-weight:600}
+#inst{margin-top:14px;background:var(--ink);color:var(--bg)}
+#conf{margin-top:12px;padding:14px 16px;border:2px solid var(--ink);border-radius:12px}#conf div{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#conf .si{background:var(--ink);color:var(--bg)}
+#fijas{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;display:flex;flex-wrap:wrap;gap:8px;background:var(--bg);padding-block:8px;margin-top:8px}
+#fijas button{flex:1 1 130px;min-height:48px;padding:6px 14px;border:0;border-radius:10px;background:var(--c);color:#fff;font:600 20px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+#fijas [aria-current=true]{box-shadow:inset 0 0 0 3px #fff,0 0 0 2px var(--c)}
+#book{scroll-margin-top:calc(72px + env(safe-area-inset-top,0px))}
+.hand li.temp{display:flex;align-items:flex-start;gap:12px;padding:0;text-indent:0}.hand li.temp::before{content:none}
+.temp span{flex:1}.temp b{flex:none;height:30px;white-space:nowrap;font:700 25px/30px "Barlow Condensed","Arial Narrow",sans-serif;color:var(--c)}.temp small{white-space:nowrap;font:15px/1 Barlow,sans-serif;color:var(--pen)}
+.ref{border-style:dashed}
+#ajuste button,#ejs button{min-height:44px;border:0;background:none;padding:0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#toast{position:fixed;z-index:9;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#201d17;color:#fff;border:2px solid #f7c325;border-radius:12px;padding:10px 16px;font-weight:500}
+#toast button{flex:none;min-height:44px;border:0;background:none;color:#f7c325;font-weight:600;padding:0 4px}
+@media(max-width:640px){.ed .div{display:none}.pg:last-child{min-height:340px}.tabs .mas{writing-mode:horizontal-tb}}
+
+/* reparto */
+.b2{background:var(--band)}
+.set{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-top:18px}
+.set label{font-weight:600}.set input{display:block;width:110px;height:48px;margin-top:4px;border:2px solid var(--ink);border-radius:8px;background:transparent;padding:0 12px;font-size:20px;font-weight:600}
+.pre{display:flex;flex-wrap:wrap;gap:8px}.pre [aria-pressed=true]{color:var(--band)}.pre button:hover{color:var(--band)}
+#hint{font-size:14px;min-height:22px}
+.row{display:block;width:100%;border:0;background:none;text-align:left;padding:7px 0;min-height:44px}
+.row span{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.row span b{font:700 21px/1.2 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.row u{display:block;height:20px;background:var(--track);border-radius:4px;margin-top:4px;overflow:hidden}
+.row u i{display:block;height:100%;background:var(--c);border-radius:4px;min-width:5px}
+.b3{background:var(--last);color:#fff}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:32px 56px}
+.b3 label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid rgb(255 255 255/.35);cursor:pointer}
+.b3 label:first-of-type{margin-top:12px}
+.b3 input{width:26px;height:26px;margin:0;accent-color:#f7c325}
+.b3 :focus-visible{outline-color:#fff}
+.b3 ul{list-style:none;padding:0;margin:12px 0 0}.b3 li{padding:11px 0;border-bottom:1px solid rgb(255 255 255/.35)}
+@media(max-width:640px){
+.book{grid-template-columns:minmax(0,1fr) 46px}.cover{grid-template-columns:minmax(0,1fr);padding:7px;align-content:stretch}
+.pg{min-height:0;padding:16px 14px 20px}.pg:last-child{min-height:380px}
+.pg:first-child,.pg:last-child{border-radius:4px;box-shadow:none}.pg+.pg{border-top:2px solid var(--rule)}.ans .div{order:2;min-height:0}.ans .pg:last-child{border-top:0}
+.turn{transform-origin:top}@keyframes turn{from{transform:rotateX(50deg);opacity:.4}to{transform:none;opacity:1}}
+.tabs{padding-block:14px}.tabs button{writing-mode:vertical-rl;padding:10px 0;text-align:center;margin-right:6px;font-size:18px;flex:0 0 auto;min-height:74px}
+.div h2{font-size:36px}.div h3{margin-top:12px}}
+@media(prefers-reduced-motion:reduce){.turn{animation:none}.tabs button{transition:none}}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="in">
+<h1>Mi libreta de cocina</h1>
+<p>Toca una pestaña de color para abrir esa parte, o busca una palabra.</p>
+<button id="inst" hidden>Instalar en el teléfono</button>
+<div class="find"><input id="q" type="search" placeholder="Buscar palabra" aria-label="Buscar en la libreta" autocomplete="off"><button id="nueva" data-a="nueva" hidden>Nueva página</button></div>
+<div id="fijas"></div>
+<p id="say" role="status"></p>
+<div class="book" id="book"><div class="cover" id="cover"></div><nav class="tabs" id="tabs" aria-label="Pestañas de la libreta"></nav></div>
+<div class="nav"><button id="prev">Anterior</button><button id="next">Siguiente</button><button id="todo-copiar" data-a="copiatodo" hidden>Copiar toda la libreta</button><p id="ejs" hidden>Las páginas que dicen “Ejemplo” no son tuyas todavía: edítalas o <button data-a="sinej">borra todos los ejemplos</button>.</p></div>
+<div class="resp"><p id="resp"></p><button data-a="respalda">Guardar respaldo</button><button data-a="trae">Traer respaldo</button><input type="file" id="arch" accept=".txt,.json,text/plain,application/json" hidden></div>
+<div id="conf" role="alertdialog" aria-labelledby="cmsg" hidden><p id="cmsg" style="margin:0"></p><div><button class="si" id="csi">Reemplazar todo</button><button id="cno">Cancelar</button></div></div>
+</div></section>
+
+<section class="band b2"><div class="in">
+<h2>Cómo repartir la libreta de papel</h2>
+<p>Pon cuántas páginas tiene la de papel y te digo dónde empieza cada sección. Cada lado de la hoja cuenta como una página.</p>
+<div class="set"><label for="n">Páginas<input id="n" type="number" inputmode="numeric" min="40" max="400" value="100"></label><div class="pre" id="pre"></div></div>
+<p id="hint" role="status"></p>
+<div id="rows"></div>
+<p id="ajuste" hidden>Algunas páginas de arriba tienen números que no caen en este reparto. Si todavía no has llenado la de papel, puedes <button data-a="ajusta">ajustar los números</button>.</p>
+</div></section>
+
+<section class="band b3"><div class="in two">
+<div><h2>Antes del primer día</h2><div id="todo"></div></div>
+<div><h2>En cada turno</h2><ul>
+<li><b>Un tema por página.</b> Si se llena, sigue en otra y anota esa página también en el índice.</li>
+<li><b>Título arriba, siempre.</b> Escríbelo con la palabra que vas a buscar después: “Huevos”, no “Lo que me dijo el chef”.</li>
+<li><b>¿Con prisa?</b> Escríbelo en Apuntes rápidos y sigue trabajando.</li>
+<li><b>Al salir, cinco minutos.</b> Pasa lo rápido a su sección, apúntalo en el índice y táchalo.</li>
+<li><b>Una vez por semana,</b> pasa lo nuevo de la libreta de papel a esta y guarda un respaldo.</li>
+<li><b>Alergias y dietas:</b> no copies datos de las personas. Apunta dónde está la lista oficial y revísala cada vez.</li>
+</ul></div>
+</div></section>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="tbtn"></button></div>
+
+<script>{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const llano=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const PAL=[['#c42e1b','Rojo'],['#7b2d7a','Morado'],['#1464b4','Azul'],['#1f6f43','Verde'],['#4d4a45','Gris'],['#0b6b74','Turquesa'],['#7a4a1c','Marrón'],['#b0225f','Rosa']];
+const DIB={
+etiqueta:{h:'<div class="tag"><b>Sopa de pollo</b><div>Preparado (Prep date)<span>4 de enero</span></div><div>Usar antes de (Use by)<span>10 de enero</span></div><div>Hecho por<span>B.</span></div></div>',x:'Ejemplo de etiqueta:\nSopa de pollo\nPreparado (Prep date): 4 de enero\nUsar antes de (Use by): 10 de enero\nHecho por: B.\n\n'},
+nevera:{h:'<div class="fr"><div style="--k:#3f9a5c">Arriba: listo para comer</div><div style="--k:#e58a6b">Pescado crudo</div><div style="--k:#a8322a">Res y cerdo enteros</div><div style="--k:#c4574b">Carne molida</div><div style="--k:#eebf9a">Abajo: pollo crudo</div></div>',x:'De arriba a abajo:\n1. Listo para comer\n2. Pescado crudo\n3. Res y cerdo enteros\n4. Carne molida\n5. Pollo crudo\n\n'}};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('lib-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lib-'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('lib-'+k)}catch{}}};
+
+/* datos */
+let secs=[],pags=[],listo=false,firma='';
+let view={m:'idx'},D=null,F=null,N=store.get('n',100),R={};
+const color=s=>PAL.some(p=>p[0]===s?.c)?s.c:PAL[0][0];
+const sec=id=>secs.find(s=>s.id===id);
+const pag=id=>pags.find(p=>p.id===id);
+const de=id=>pags.filter(p=>p.s===id).sort((a,b)=>a.p-b.p||String(a.t).localeCompare(b.t));
+const todas=()=>secs.flatMap(s=>de(s.id));
+const ok=()=>listo;
+const dib=p=>p.dib&&Object.hasOwn(DIB,p.dib)?DIB[p.dib]:null;
+const texto=p=>(dib(p)?.x||'')+(p.x||'');
+const plural=n=>n===1?'1 página escrita':`${n||'Ninguna'} página${n?'s':''} escrita${n?'s':''}`;
+function split(){const W=secs.reduce((a,s)=>a+s.w,0)||1;let a=0,p=3;R={};for(const s of secs){a+=s.w;const e=Math.max(p,2+Math.round(a/W*(N-2)));R[s.id]=[p,e];p=e+1}}
+function libre(id,menos){const u=new Set(pags.filter(p=>p.id!==menos).map(p=>p.p)),m=de(id).filter(p=>p.id!==menos);let n=m.length?m.at(-1).p+1:(R[id]?.[0]||3);while(u.has(n))n++;return n}
+
+/* avisos */
+let tt=0;
+function toast(t,b,fn){clearTimeout(tt);$('tmsg').textContent=t;$('tbtn').hidden=!b;$('tbtn').textContent=b||'';$('tbtn').onclick=()=>{$('toast').hidden=true;fn?.()};$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,b?12000:4500)}
+const say=t=>$('say').textContent=t;
+async function guardar(fn){
+ try{await fn();store.set('cambio',Date.now());if(!store.get('primer',0))store.set('primer',Date.now());await leer();repinta();estado();navigator.storage?.persist?.();return true}
+ catch(e){toast(e?.name==='QuotaExceededError'?'El teléfono no tiene espacio para guardar.':'No se guardó. Intenta otra vez.');return false}
+}
+/* Los apuntes viven en este teléfono (IndexedDB). Nada de esto sale a internet. */
+let base=null;
+const abrir=()=>base??=new Promise((ok,mal)=>{const q=indexedDB.open('libreta',1);q.onupgradeneeded=()=>{for(const c of ['secciones','paginas'])q.result.createObjectStore(c)};q.onsuccess=()=>{q.result.onclose=()=>base=null;ok(q.result)};q.onerror=()=>{base=null;mal(q.error)}});
+const tx=async(cs,modo,fn)=>{const d=await abrir();return new Promise((ok,mal)=>{const t=d.transaction(cs,modo,{durability:'strict'}),v=fn(t);t.oncomplete=()=>ok(v);t.onabort=()=>mal(t.error)})};
+const col=c=>({doc:(id=crypto.randomUUID())=>({id,
+ set:d=>tx([c],'readwrite',t=>{t.objectStore(c).put(d,id)}),
+ update:d=>tx([c],'readwrite',t=>{const o=t.objectStore(c),g=o.get(id);g.onsuccess=()=>g.result?o.put({...g.result,...d},id):t.abort()}),
+ delete:()=>tx([c],'readwrite',t=>{t.objectStore(c).delete(id)})})});
+async function leer(){const v=await tx(['secciones','paginas'],'readonly',t=>['secciones','paginas'].map(c=>[t.objectStore(c).getAllKeys(),t.objectStore(c).getAll()]));
+ const [s,p]=v.map(([k,d])=>k.result.map((id,i)=>[String(id),d.result[i]]));
+ secs=s.map(([i,d])=>limpiaS(i,d)).sort(orden);pags=p.map(([i,d])=>limpiaP(i,d))}
+const cuerpoS=s=>({n:s.n,d:s.d,c:s.c,o:s.o,w:s.w,f:!!s.f});
+const orden=(a,b)=>b.f-a.f||a.o-b.o; // las fijas van primero
+const reemplazar=(ss,ps)=>tx(['secciones','paginas'],'readwrite',t=>{const a=t.objectStore('secciones'),b=t.objectStore('paginas');a.clear();b.clear();for(const s of ss)a.put(cuerpoS(s),s.id);for(const p of ps)b.put(cuerpo(p),p.id)});
+const cuerpo=p=>{const o={s:p.s,t:p.t,x:p.x,p:p.p,at:p.at||Date.now()};if(p.dib)o.dib=p.dib;if(p.ej)o.ej=true;if(p.ref)o.ref=true;return o};
+
+/* dibujar */
+const linea=(p,extra='')=>`<button class="ix" data-a="pag" data-id="${esc(p.id)}"><span>${esc(p.t)}${extra}</span><i></i><b>${p.p}</b></button>`;
+// "Pollo: 165 °F" sale con el número grande a la derecha
+function grados(l){const m=l.match(/^(.+?):\s*(\d+\s*°\s*F)\b\s*(,?)\s*(.*)$/i);if(!m)return '';const n=m[4]?`<small>${esc(m[4])}</small>`:'';return `<li class="temp"><span>${esc(m[1])} ${m[3]?n:''}</span><b>${esc(m[2])} ${m[3]?'':n}</b></li>`}
+function apuntes(x){
+ let h='',ab=false;const c=()=>{if(ab)h+='</ul>';ab=false};
+ for(const r of String(x||'').replace(/\s+$/,'').split('\n')){const l=r.trim();
+  if(/:$/.test(l)){c();h+=`<h3>${esc(l.slice(0,-1))}</h3>`;continue}
+  if(!ab){h+='<ul class="hand">';ab=true}
+  h+=!l?'<li class="n">&nbsp;</li>':/^\d+[.)]\s/.test(l)?`<li class="n">${esc(l)}</li>`:grados(l)||`<li>${esc(l.replace(/^[-–•*]\s*/,''))}</li>`}
+ c();return h}
+const bot=(a,t,id='',cl='')=>`<button type="button" class="${cl}" data-a="${a}" data-id="${esc(id)}">${t}</button>`;
+function divisor(s){const l=de(s.id);return `<div class="pg div" style="--c:${color(s)}"><h2>${esc(s.n)}</h2><p class="rng">${plural(l.length)}</p>${s.d?`<p>${esc(s.d)}</p>`:''}${l.length?`<h3>Lo que ya está escrito</h3>${l.map(p=>linea(p)).join('')}`:''}<div class="act">${ok()?bot('nueva','Nueva página',s.id,'go')+bot('secedit','Cambiar sección',s.id):''}${l.length?bot('copiasec','Copiar sección',s.id):''}</div></div>`}
+function hoja(p,g){const s=sec(p.s);return `<div class="pg ${g?'turn':''}" style="--c:${color(s)}"><span class="num" aria-label="Página ${p.p}">${p.p}</span><h2 tabindex="-1" id="head">${esc(p.t)}</h2>${p.ej?'<span class="ej">Ejemplo</span>':''}${p.ref?'<span class="ej ref">Confírmalo con tu chef</span>':''}${dib(p)?.h||''}${apuntes(p.x)}<div class="act">${ok()?bot('edita','Editar',p.id,'go'):''}${bot('copia','Copiar',p.id)}</div></div>`}
+function bloque(s){return `<div style="--c:${color(s)}"><div class="hd"><h3>${esc(s.n)}</h3>${ok()?`<button data-a="nueva" data-id="${esc(s.id)}" aria-label="Nueva página en ${esc(s.n)}">+</button>`:''}</div>${de(s.id).map(p=>linea(p)).join('')||'<p class="vac">Vacía</p>'}</div>`}
+function bloqueN(s){return `<div style="--c:${color(s)}"><label class="fl">Sección<input id="ns-${esc(s.id)}" data-ns="${esc(s.id)}" maxlength="24" value="${esc(s.n)}"></label>${de(s.id).map(p=>`<label class="nl"><input id="np-${esc(p.id)}" data-np="${esc(p.id)}" aria-label="Título de la página ${p.p}" maxlength="80" value="${esc(p.t)}"><b>${p.p}</b></label>`).join('')}</div>`}
+function mitades(f){const t=secs.reduce((a,s)=>a+2+de(s.id).length,0);let a=0,i='',d='';for(const s of secs){(a<t/2?i+=f(s):d+=f(s));a+=2+de(s.id).length}return [i,d]}
+function fPagina(){const s=sec(D.s),ya=pags.find(p=>p.p===+D.p&&p.id!==D.id);
+ return `<form class="pg" id="f" style="--c:${color(s)}"><h2 tabindex="-1" id="head">${D.nuevo?'Página nueva':'Editar página'}</h2>
+<label class="fl">Título en el índice<input id="ft" maxlength="80" placeholder="Huevos revueltos" value="${esc(D.t)}" autocomplete="off"></label>
+<div class="fr2"><label class="fl">Sección<select id="fs">${secs.map(x=>`<option value="${esc(x.id)}" ${x.id===D.s?'selected':''}>${esc(x.n)}</option>`).join('')}</select></label><label class="fl">Página<input id="fp" type="number" inputmode="numeric" min="1" max="9999" value="${esc(D.p)}"></label></div>
+<label class="fl">Apuntes<textarea id="fx" placeholder="Ingredientes:&#10;2 huevos&#10;1 cucharada de leche">${esc(D.x)}</textarea></label>
+<p class="nota" id="fn">${ya?`La página ${ya.p} ya la usa “${esc(ya.t)}”.`:'Escribe un apunte por línea. Si la línea termina en dos puntos, sale como subtítulo.'}</p>
+${D.b.dib?`<label class="ck"><input type="checkbox" id="fd" ${D.dib?'checked':''}>Mostrar el dibujo</label>`:''}
+<div class="act"><button class="go" id="fok">Guardar</button>${bot('cancela','Cancelar')}${D.nuevo?'':bot('borra','Borrar página',D.id)}</div></form>`}
+function fSeccion(){const i=secs.findIndex(s=>s.id===F.id),l=F.nuevo?[]:de(F.id);
+ return `<div class="pg div" id="fprev" style="--c:${F.c}"><h2>${esc(F.n||'Sección nueva')}</h2><p class="rng">${plural(l.length)}</p><p>${esc(F.d)}</p></div>
+<form class="pg" id="f" style="--c:${F.c}"><h2 tabindex="-1" id="head">${F.nuevo?'Sección nueva':'Cambiar sección'}</h2>
+<label class="fl">Nombre en la pestaña<input id="gn" maxlength="24" placeholder="Postres" value="${esc(F.n)}" autocomplete="off"></label>
+<label class="fl">Qué va aquí<input id="gd" maxlength="140" value="${esc(F.d)}" autocomplete="off"></label>
+<fieldset><legend>Color</legend><div class="sw">${PAL.map(([c,n])=>`<label style="--k:${c}"><input type="radio" name="gc" id="gc-${c.slice(1)}" value="${c}" aria-label="${n}" ${c===F.c?'checked':''}></label>`).join('')}</div></fieldset>
+<label class="ck"><input type="checkbox" id="gf" ${F.f?'checked':''}>Fijar arriba, siempre a la vista</label>
+${F.nuevo?'':`<div class="act">${secs[i-1]?.f===secs[i]?.f&&i>0?bot('sube','Mover antes',F.id):''}${i<secs.length-1&&secs[i+1].f===secs[i].f?bot('baja','Mover después',F.id):''}</div>`}
+<div class="act"><button class="go" id="fok">Guardar</button>${bot('cancela','Cancelar')}${F.nuevo?'':bot('secborra','Borrar sección',F.id)}</div></form>`}
+function busca(q){const w=llano(q).split(/\s+/).filter(Boolean);
+ return todas().map(p=>{const t=llano(p.t),x=llano(texto(p));return w.every(k=>t.includes(k)||x.includes(k))?{p,v:w.filter(k=>t.includes(k)).length}:null}).filter(Boolean).sort((a,b)=>b.v-a.v).map(r=>{
+  const c=l=>w.filter(k=>llano(l).includes(k)).length,l=texto(r.p).split('\n').sort((a,b)=>c(b)-c(a))[0];return {p:r.p,l:c(l)?l.trim():''}})}
+function draw(g){
+ split();
+ if(view.m==='pag'&&!pag(view.id)||view.m==='sec'&&!sec(view.id))view={m:'idx'};
+ const m=view.m;let h='',cl='',act=null;
+ if(!secs.length&&m!=='secform')h=`<div class="pg"><h2 tabindex="-1" id="head">Índice</h2><p>${listo?'Tu libreta está vacía. Crea la primera sección, por ejemplo Cocina.':'Abriendo tu libreta…'}</p><div class="act">${ok()?bot('secnueva','Añadir sección','','go'):''}</div></div><div class="pg"></div>`;
+ else if(m==='pag'){const p=pag(view.id);act=p.s;cl='ans';h=divisor(sec(p.s))+hoja(p,g)}
+ else if(m==='sec'){const s=sec(view.id),p=de(s.id)[0];act=s.id;h=divisor(s)+(p?hoja(p,g):`<div class="pg" style="--c:${color(s)}"><h2 tabindex="-1" id="head">Todavía no hay páginas</h2><p>Aquí van los apuntes de ${esc(s.n)}.</p><div class="act">${ok()?bot('nueva','Escribir la primera',s.id,'go'):''}</div></div>`)}
+ else if(m==='edit'){act=D.s;cl='ans ed';h=divisor(sec(D.s)||secs[0])+fPagina()}
+ else if(m==='secform'){act=F.id;cl='ans ed';h=fSeccion()}
+ else if(m==='find'){const r=busca(view.q);h=`<div class="pg"><h2>${r.length?`${r.length} ${r.length===1?'resultado':'resultados'}`:'Nada con esa palabra'}</h2><div style="margin-top:12px">${r.slice(0,40).map(x=>linea(x.p,x.l?`<small>${esc(x.l)}</small>`:'')).join('')||'<p>Prueba con otra palabra, o con menos letras.</p>'}</div></div>${r[0]?hoja(r[0].p):'<div class="pg"></div>'}`}
+ else{const n=m==='names',[a,b]=mitades(n?bloqueN:bloque);
+  h=`<div class="pg"><span class="num" aria-label="Página 1">1</span><h2 tabindex="-1" id="head">Índice</h2>${a}</div><div class="pg ${g?'turn':''}"><span class="num" aria-label="Página 2">2</span><h2>Índice</h2>${b}<div class="act">${n?bot('namesok','Guardar nombres','','go')+bot('idx','Cancelar'):ok()?bot('names','Cambiar nombres')+bot('secnueva','Añadir sección'):''}</div></div>`}
+ $('cover').className='cover '+cl;$('cover').innerHTML=h;
+ $('tabs').innerHTML=`<button data-a="idx" style="--c:var(--paper);--t:#1c1703" aria-current="${act===null}">Índice</button>`+secs.map(s=>`<button data-a="sec" data-id="${esc(s.id)}" style="--c:${color(s)}" aria-current="${s.id===act}">${esc(s.n)}</button>`).join('')+(ok()?'<button class="mas" data-a="secnueva" aria-label="Añadir sección">+</button>':'');
+ $('fijas').innerHTML=secs.filter(s=>s.f).map(s=>`<button data-a="sec" data-id="${esc(s.id)}" style="--c:${color(s)}" aria-current="${s.id===act}">${esc(s.n)}</button>`).join('');$('fijas').hidden=!$('fijas').innerHTML;
+ if(m==='edit')crece();
+ const i=pos(),q=sec_();$('prev').disabled=i<=0;$('next').disabled=i>=q.length-1;
+ $('nueva').hidden=!ok()||!secs.length;$('todo-copiar').hidden=!pags.length;
+ $('ejs').hidden=!(ok()&&pags.some(p=>p.ej));
+}
+const sec_=()=>[{m:'idx'},...secs.flatMap(s=>{const l=de(s.id);return l.length?l.map(p=>({m:'pag',id:p.id,s:s.id})):[{m:'sec',id:s.id,s:s.id}]})];
+const pos=()=>{const q=sec_();if(view.m==='pag'||view.m==='edit')return Math.max(0,q.findIndex(x=>x.id===(view.id??D?.id)));if(view.m==='sec')return q.findIndex(x=>x.s===view.id);return 0};
+function crece(){const t=$('fx');if(!t)return;t.style.height='auto';t.style.height=Math.max(210,Math.ceil(t.scrollHeight/30)*30+4)+'px'}
+function plan(){
+ split();
+ $('rows').innerHTML=[{id:'',n:'Índice',k:'var(--ink)',r:[1,2]},...secs.map(s=>({id:s.id,n:s.n,k:color(s),r:R[s.id]}))].map(s=>`<button class="row" data-a="${s.id?'sec':'idx'}" data-id="${esc(s.id)}" style="--c:${s.k}"><span>${esc(s.n)}<b>${s.r[0]} a ${s.r[1]}</b></span><u><i style="margin-left:${(s.r[0]-1)/N*100}%;width:${(s.r[1]-s.r[0]+1)/N*100}%"></i></u></button>`).join('');
+ for(const b of $('pre').children)b.setAttribute('aria-pressed',+b.dataset.n===N);
+ $('ajuste').hidden=!(ok()&&pags.some(p=>R[p.s]&&(p.p<R[p.s][0]||p.p>R[p.s][1])));
+ const st=secs.map(s=>R[s.id][0]),done=store.get('done',[]);
+ $('todo').innerHTML=[`Numera todas las páginas en la esquina de arriba, de la 1 a la ${N}.`,'Escribe “Índice” en las páginas 1 y 2 y déjalas vacías.',st.length>1?`Pega una pestaña de color en las páginas ${st.slice(0,-1).join(', ')} y ${st.at(-1)}.`:'Pega una pestaña de color donde empieza cada sección.','Escribe el nombre de la sección en cada pestaña.','Pon tu nombre en la tapa y guarda un bolígrafo con ella.'].map((t,i)=>`<label for="t${i}"><input type="checkbox" id="t${i}" ${done.includes(i)?'checked':''}><span>${t}</span></label>`).join('');
+}
+
+/* moverse */
+const anota=r=>{try{history[r?'replaceState':'pushState']({v:view},'')}catch{}};
+addEventListener('popstate',e=>{salir();F=null;const v=e.state?.v;view=['idx','sec','pag'].includes(v?.m)?v:{m:'idx'};$('q').value='';draw(true);say('')});
+const sucio=()=>D&&['t','x','s','dib'].some(k=>(D[k]??'')!==(D.b[k]??''))||D&&+D.p!==+D.b.p;
+function salir(){if(view.m!=='edit'||!D)return;if(sucio()){const d=D;toast(`No guardaste “${d.t||'Página nueva'}”.`,'Volver a escribir',()=>editar(d))}else store.del('borrador');D=null}
+function go(v,foco){const r=forma()||v.m==='find'&&view.m==='find';salir();view=v;anota(r);if(v.m!=='find')$('q').value='';draw(true);
+ if(foco)$('head')?.focus({preventScroll:true});
+ const t=$('cover').getBoundingClientRect().top;if(t<60||t>innerHeight*.75)$('book').scrollIntoView({block:'start'});
+ const p=v.m==='pag'?pag(v.id):null;
+ say(p?`${p.t}: página ${p.p}, en ${sec(p.s)?.n}.`:v.m==='sec'?`${sec(v.id)?.n}: ${plural(de(v.id).length).toLowerCase()}.`:v.m==='idx'?'Toca un título para ir a su página.':v.m==='names'?'Cambia los nombres que quieras y toca Guardar nombres.':'')}
+function editar(d){const r=forma();salir();D=d;view={m:'edit',id:d.id};anota(r);$('q').value='';draw(true);say(d.nuevo?'Escribe y toca Guardar.':`Editando la página ${d.p}.`);$('book').scrollIntoView({block:'start'});if(d.nuevo&&!d.t)$('ft').focus({preventScroll:true})}
+const borrador=p=>{const b={t:p.t||'',x:p.x||'',s:p.s,p:p.p,dib:p.dib||'',at:p.at||0};return {id:p.id,...b,b}};
+async function copiar(t){try{await navigator.clipboard.writeText(t);toast('Copiado. Pégalo en WhatsApp o donde quieras.')}catch{toast('No se pudo copiar. Mantén el dedo sobre el texto para seleccionarlo.')}}
+const comoTexto=p=>`${p.t.toUpperCase()} (página ${p.p})\n${texto(p)}`.trim();
+const secTexto=s=>`== ${s.n} ==\n\n`+de(s.id).map(comoTexto).join('\n\n');
+async function varias(ps,fn){for(const p of ps)await fn(p)}
+async function borrar(ps,msg){const c=ps.map(p=>({...p}));if(!await guardar(()=>varias(c,p=>col('paginas').doc(p.id).delete())))return false;pags=pags.filter(p=>!c.some(x=>x.id===p.id));toast(msg,'Deshacer',async()=>{if(await guardar(()=>varias(c,p=>col('paginas').doc(p.id).set(cuerpo(p)))))toast('Recuperado.')});return true}
+async function mover(id,d){const i=secs.findIndex(s=>s.id===id),j=i+d;if(!secs[j])return;const l=[...secs];[l[i],l[j]]=[l[j],l[i]];
+ if(await guardar(()=>varias(l.map((s,k)=>[s,k]).filter(([s,k])=>s.o!==k),([s,k])=>col('secciones').doc(s.id).update({o:k})))){l.forEach((s,k)=>s.o=k);secs=l;draw();plan()}}
+const A={
+ respalda:()=>respaldar(),trae:()=>$('arch').click(),
+ idx:()=>go({m:'idx'}),sec:id=>go({m:'sec',id}),pag:id=>go({m:'pag',id},true),names:()=>go({m:'names'}),
+ nueva(id){const s=id||(view.m==='pag'?pag(view.id)?.s:view.m==='sec'?view.id:(secs.find(s=>!s.f)||secs[0]).id);const p=libre(s);editar({id:col('paginas').doc().id,nuevo:true,t:'',x:'',s,p,dib:'',b:{t:'',x:'',s,p,dib:'',at:0}})},
+ edita:id=>editar(borrador(pag(id))),
+ cancela(){const n=D?.nuevo,id=D?.id??F?.id,s=D?.s;if(view.m==='secform'){const f=F;F=null;go(f.nuevo?{m:'idx'}:{m:'sec',id:f.id});return}go(n?{m:'sec',id:s}:{m:'pag',id})},
+ async borra(id){const p=pag(id);if(!p)return;if(await borrar([p],`Borraste “${p.t}”.`)){store.del('borrador');D=null;view={m:'sec',id:p.s};draw(true);plan()}},
+ copia:id=>copiar(comoTexto(pag(id))),copiasec:id=>copiar(secTexto(sec(id))),copiatodo:()=>copiar(secs.filter(s=>de(s.id).length).map(secTexto).join('\n\n\n')),
+ async sinej(){const l=pags.filter(p=>p.ej);if(await borrar(l,`Borraste ${l.length} ejemplos.`)){view={m:'idx'};draw(true);plan()}},
+ secnueva(){salir();const c=PAL.find(p=>!secs.some(s=>s.c===p[0]))||PAL[0];F={id:col('secciones').doc().id,nuevo:true,n:'',d:'',c:c[0],f:false};view={m:'secform'};anota();$('q').value='';draw(true);say('Ponle nombre y color.');$('book').scrollIntoView({block:'start'});$('gn').focus({preventScroll:true})},
+ secedit(id){salir();const s=sec(id);F={id,n:s.n,d:s.d||'',c:color(s),f:s.f};view={m:'secform'};anota();draw(true);say(`Cambiando ${s.n}.`);$('book').scrollIntoView({block:'start'})},
+ async secborra(id){const s=sec(id);if(de(id).length){toast('Primero borra sus páginas o muévelas a otra sección.');return}const c={n:s.n,d:s.d||'',c:s.c,o:s.o,w:s.w,f:s.f};if(await guardar(()=>col('secciones').doc(id).delete())){secs=secs.filter(x=>x.id!==id);F=null;view={m:'idx'};draw(true);plan();toast(`Borraste la sección ${s.n}.`,'Deshacer',()=>guardar(()=>col('secciones').doc(id).set(c)))}},
+ sube:id=>mover(id,-1),baja:id=>mover(id,1),
+ async namesok(){const cs=[];for(const i of $('cover').querySelectorAll('[data-ns],[data-np]')){const v=i.value.trim(),s=i.dataset.ns,o=s?sec(s):pag(i.dataset.np);if(!v||!o)continue;if(s?v!==o.n:v!==o.t)cs.push([s?'secciones':'paginas',o,s?{n:v}:{t:v,at:Date.now()}])}
+  if(await guardar(()=>varias(cs,([c,o,d])=>col(c).doc(o.id).update(d)))){cs.forEach(([,o,d])=>Object.assign(o,d));go({m:'idx'});plan();toast(cs.length?'Nombres guardados.':'No cambiaste ningún nombre.')}},
+ async ajusta(){const cs=[];for(const s of secs){const l=de(s.id),[a,z]=R[s.id];if(!l.length)continue;const g=l[0].p,cabe=l.at(-1).p-g+a<=z;l.forEach((p,i)=>{const n=cabe?a+p.p-g:a+i;if(n!==p.p)cs.push([p,p.p,n])})}
+  const pon=k=>guardar(()=>varias(cs,c=>col('paginas').doc(c[0].id).update({p:c[k],at:Date.now()})));
+  if(await pon(2)){cs.forEach(c=>c[0].p=c[2]);draw();plan();toast('Números ajustados.','Deshacer',()=>pon(1))}}
+};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(/^(nueva|edita|borra|names|sec(nueva|edit|borra)|sube|baja|sinej|ajusta|respalda|trae)/.test(a)&&!ok()){toast('Espera un momento, la libreta se está abriendo.');return}A[a](b.dataset.id)});
+$('cover').addEventListener('input',ev=>{const t=ev.target;
+ if(view.m==='edit'){D={...D,t:$('ft').value,x:$('fx').value,s:$('fs').value,p:$('fp').value,dib:$('fd')?($('fd').checked?D.b.dib:''):D.dib};
+  if(t.id==='fx')crece();
+  if(t.id==='fs'){D.p=D.s===D.b.s?D.b.p:libre(D.s,D.id);$('fp').value=D.p}
+  if(t.id==='fs'||t.id==='fp'){const ya=pags.find(p=>p.p===+D.p&&p.id!==D.id);$('fn').textContent=ya?`La página ${ya.p} ya la usa “${ya.t}”.`:''}
+  store.set('borrador',D)}
+ else if(view.m==='secform'){F={...F,n:$('gn').value,d:$('gd').value,f:$('gf').checked,c:document.querySelector('[name=gc]:checked')?.value||F.c};const v=$('fprev');v.style.setProperty('--c',F.c);v.querySelector('h2').textContent=F.n||'Sección nueva';v.querySelector('p:last-child').textContent=F.d}});
+$('cover').addEventListener('submit',async ev=>{ev.preventDefault();const b=$('fok');if(b.disabled)return;
+ if(view.m==='edit'){const d=D,x=d.x.replace(/\s+$/,''),t=d.t.trim()||x.split('\n').find(l=>l.trim())?.trim().slice(0,80);
+  if(!t){$('fn').textContent='Ponle un título para que salga en el índice.';$('ft').focus();return}
+  const a=pag(d.id);
+  if(!d.nuevo&&a&&(a.at||0)!==d.b.at&&!d.visto){d.visto=true;$('fn').textContent='Esta página cambió en otra ventana mientras escribías. Si tocas Guardar otra vez, queda lo tuyo.';return}
+  const n=Math.floor(+d.p),p={id:d.id,s:sec(d.s)?d.s:secs[0].id,t,x,p:n>=1&&n<=9999?n:libre(d.s,d.id),dib:d.dib,at:Date.now()};
+  b.disabled=true;b.textContent='Guardando…';
+  if(await guardar(()=>col('paginas').doc(p.id).set(cuerpo(p)))){store.del('borrador');pags=[...pags.filter(q=>q.id!==p.id),p];D=null;go({m:'pag',id:p.id});plan();toast('Guardado.')}
+  else if(b.isConnected){b.disabled=false;b.textContent='Guardar'}}
+ else if(view.m==='secform'){const f=F,n=f.n.trim();if(!n){$('gn').focus();toast('Ponle un nombre a la sección.');return}
+  const v=sec(f.id),s={n,d:f.d.trim(),c:f.c,o:v?v.o:Math.max(-1,...secs.map(s=>s.o))+1,w:v?v.w:15,f:f.f};
+  b.disabled=true;b.textContent='Guardando…';
+  if(await guardar(()=>col('secciones').doc(f.id).set(s))){secs=[...secs.filter(q=>q.id!==f.id),{id:f.id,...s}].sort(orden);F=null;go({m:'sec',id:f.id});plan();toast('Guardado.')}
+  else if(b.isConnected){b.disabled=false;b.textContent='Guardar'}}});
+$('q').oninput=ev=>{const q=ev.target.value.trim();salir();if(!q){go({m:'idx'});return}const r=view.m==='find';view={m:'find',q};anota(r);draw();const n=busca(q).length;say(n?`“${q}”: ${n===1?'está en 1 página':`está en ${n} páginas`}.`:`“${q}” no está en la libreta.`)};
+$('prev').onclick=()=>{const q=sec_(),i=pos();go(q[Math.max(0,i-1)])};
+$('next').onclick=()=>{const q=sec_(),i=pos();go(q[Math.min(q.length-1,i+1)])};
+
+/* reparto y lista */
+$('pre').innerHTML=[60,100,150,200].map(p=>`<button data-n="${p}">${p}</button>`).join('');
+$('todo').onchange=ev=>{const d=store.get('done',[]),i=+ev.target.id.slice(1),k=d.indexOf(i);k<0?d.push(i):d.splice(k,1);store.set('done',d)};
+const setN=n=>{if(!Number.isInteger(n)||n<40||n>400){$('hint').textContent='Escribe un número entre 40 y 400.';return}$('hint').textContent='';N=n;store.set('n',n);plan()};
+$('n').oninput=ev=>setN(+ev.target.value);
+$('pre').onclick=ev=>{const b=ev.target.closest('button');if(b){$('n').value=b.dataset.n;setN(+b.dataset.n)}};
+if(!(Number.isInteger(N)&&N>=40&&N<=400))N=100;
+$('n').value=N;
+
+/* abrir */
+const limpiaS=(id,d)=>({id,n:String(d.n||'Sin nombre'),d:String(d.d||''),c:d.c,o:+d.o||0,w:+d.w>0?+d.w:15,f:d.f===true});
+const limpiaP=(id,d)=>({id,s:String(d.s||''),t:String(d.t||'Sin título'),x:String(d.x||''),p:Math.floor(+d.p)||0,at:+d.at||0,dib:d.dib?String(d.dib):'',ej:d.ej===true,ref:d.ref===true});
+const forma=()=>['edit','secform','names'].includes(view.m);
+function repinta(){const f=JSON.stringify([secs,pags,ok()]);if(f===firma)return;firma=f;if(!forma())draw();plan()}
+
+/* respaldo: un .txt que se puede leer, con los datos en la última línea */
+const DIA=864e5,fecha=(t,o={day:'numeric',month:'long',year:'numeric'})=>new Date(t).toLocaleDateString('es',o);
+const hoy=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
+const datos=()=>JSON.stringify({libreta:1,fecha:Date.now(),secciones:secs,paginas:pags});
+const respaldoTxt=()=>`LIBRETA DE COCINA. Respaldo del ${fecha(Date.now())}\n\n${secs.filter(s=>de(s.id).length).map(secTexto).join('\n\n\n')}\n\n\n=== Datos para recuperar la libreta. No borres ni cambies la línea de abajo. ===\n${datos()}\n`;
+function estado(){const r=store.get('respaldo',0),c=store.get('cambio',0);$('resp').textContent=(r?`Último respaldo: ${fecha(r)}. `:'Todavía no hay respaldo. ')+(c>r?'Tus apuntes solo están en este teléfono: guarda una copia en Google Drive.':r?'Todo está respaldado.':'Cuando escribas algo tuyo, guarda una copia en Google Drive.')}
+async function respaldar(){
+ const f=new File([respaldoTxt()],`libreta-respaldo-${hoy()}.txt`,{type:'text/plain'});
+ const listo=t=>{store.set('respaldo',Date.now());estado();toast(t)};
+ if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:'Respaldo de la libreta'});listo('Respaldo enviado.');return}catch(e){if(e?.name==='AbortError'){toast('No se guardó el respaldo.');return}}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);listo('Respaldo guardado en Descargas.')
+}
+$('arch').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;let d;
+ try{d=JSON.parse((await f.text()).trim().split('\n').at(-1))}catch{}
+ const ss=Array.isArray(d?.secciones)?d.secciones.filter(s=>s?.id).map(s=>limpiaS(String(s.id),s)):[],ps=Array.isArray(d?.paginas)?d.paginas.filter(p=>p?.id).map(p=>limpiaP(String(p.id),p)):[];
+ if(!d?.libreta||!ss.length){toast('Ese archivo no es un respaldo de la libreta.');return}
+ $('cmsg').textContent=`Este respaldo es del ${fecha(d.fecha)} y tiene ${ps.length} páginas. Va a reemplazar las ${pags.length} que hay ahora.`;$('conf').hidden=false;$('csi').focus();$('conf').scrollIntoView({block:'nearest'});
+ $('csi').onclick=async()=>{$('conf').hidden=true;const a=[secs,pags];if(await guardar(()=>reemplazar(ss,ps))){go({m:'idx'});toast('Respaldo recuperado.','Deshacer',()=>guardar(()=>reemplazar(...a)))}}};
+$('cno').onclick=()=>$('conf').hidden=true;
+
+/* instalar, funcionar sin internet y actualizarse */
+let inst=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('inst').hidden=false});
+$('inst').onclick=async()=>{const i=inst;inst=null;$('inst').hidden=true;await i?.prompt()};
+addEventListener('appinstalled',()=>{$('inst').hidden=true;toast('Instalada. Búscala entre tus aplicaciones.')});
+if('serviceWorker' in navigator){const sw=navigator.serviceWorker,nuevo=!sw.controller;
+ sw.addEventListener('message',e=>{if(e.data==='nueva')toast('Hay una versión nueva de la libreta.','Actualizar',()=>location.reload())});
+ sw.register('sw.js',{updateViaCache:'none'}).then(()=>sw.ready).then(()=>{if(nuevo)toast('Lista: ya funciona sin internet.')}).catch(()=>{});
+}
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!listo)return;navigator.serviceWorker?.controller?.postMessage('revisa');try{await leer();repinta();estado()}catch{}});
+
+/* abrir */
+const EJ={"s":[{"id":"dietas","n":"Dietas y alergias","c":"#b0225f","w":12,"o":0,"f":true,"d":"Míralo antes de cada plato. Lo de cada persona está en su tarjeta, no aquí."},{"id":"temperaturas","n":"Temperaturas","c":"#0b6b74","w":8,"o":1,"f":true,"d":"A cuánto se cocina, se enfría y se guarda cada cosa."},{"id":"cocina","n":"Cocina","c":"#c42e1b","w":24,"d":"Recetas, cómo montar la estación y cómo le gusta cada plato al chef.","o":2,"f":false},{"id":"bar","n":"Bar","c":"#7b2d7a","w":16,"d":"Tragos con sus medidas, y qué se hace al abrir y al cerrar.","o":3,"f":false},{"id":"nevera","n":"Nevera","c":"#1464b4","w":14,"d":"Etiquetas, dónde va cada cosa y la limpieza.","o":4,"f":false},{"id":"nombres","n":"Nombres","c":"#1f6f43","w":12,"d":"Quién es quién, a quién preguntarle qué, y tus horarios.","o":5,"f":false},{"id":"rapido","n":"Rápido","c":"#4d4a45","w":12,"d":"Lo que escribes con prisa. Al salir, lo pasas a su sección.","o":6,"f":false}],"p":[{"id":"ref-antes","s":"dietas","p":3,"t":"Antes de cada plato","x":"Leer la tarjeta completa, no solo el plato\nMirar primero las alergias\nSi algo falta o no se entiende, preguntar antes de servir\nNo cambiar ingredientes por mi cuenta\nSi hay una alergia:\nLavarme las manos y ponerme guantes nuevos\nTabla, cuchillo y sartén limpios\nQuitar el ingrediente no basta: se hace el plato de nuevo\nSi alguien reacciona:\nHinchazón, ronchas o no puede respirar bien\nAvisar ya al encargado y llamar al 911\nEn mi cocina:\nLa lista oficial está en: ________","at":1798726000000,"ref":true},{"id":"ref-alergias","s":"dietas","p":4,"t":"Alergias principales","x":"Las 9 que más se ven:\nLeche = Milk\nHuevo = Egg\nPescado = Fish\nMariscos = Shellfish\nNueces y almendras = Tree nuts\nManí = Peanut\nTrigo = Wheat\nSoya = Soy\nAjonjolí = Sesame\nOjo:\nLeer la etiqueta cada vez, aunque ya la conozca\nTambién cuentan las salsas, los caldos y el aceite de freír","at":1798726000000,"ref":true},{"id":"ref-sal","s":"dietas","p":5,"t":"Baja en sal","x":"En la tarjeta puede decir Low sodium\nPara dar sabor:\nAjo, cebolla, limón, vinagre, hierbas\nTienen mucha sal:\nCaldos y sopas de lata\nJamón, tocineta y salchichas\nQuesos, salsa de soya y sazón en sobre\nOjo:\nSustituto de sal: solo si la tarjeta lo permite, porque tiene potasio\nEn mi cocina se hace así: ________","at":1798726000000,"ref":true},{"id":"ref-diabeticos","s":"dietas","p":6,"t":"Diabéticos","x":"En la tarjeta puede decir Diabetic o Carb controlled\nServir la porción exacta de la tarjeta\nServir a la hora, sin atrasar el plato\nNo añadir ni quitar pan, arroz, papa o postre por mi cuenta\nTienen mucha azúcar:\nSirope, jugos, refrescos y mermelada\nSalsas dulces, como BBQ, kétchup o teriyaki\nEn mi cocina:\nEn vez de sirope usamos: ________\nEn vez de postre usamos: ________","at":1798726000000,"ref":true},{"id":"ref-blanda","s":"dietas","p":7,"t":"Comida blanda o molida","x":"La tarjeta dice cuál es. Nunca lo decido yo\nTipos:\nPuré (Pureed, nivel 4): liso, sin grumos\nMolida y húmeda (Minced and Moist, nivel 5): pedacitos de 4 mm o menos\nBlanda en trozos (Soft and Bite-Sized, nivel 6): trozos de 1.5 cm o menos\nOjo:\nUn trozo duro puede ahogar a la persona. Si dudo, pregunto\nLíquidos espesos (Thickened): como diga la tarjeta\nEn mi cocina:\nAquí la llaman: ________","at":1798726000000,"ref":true},{"id":"ref-cocinar","s":"temperaturas","p":15,"t":"Temperaturas para cocinar","x":"En el centro de la comida:\nPollo, pavo y todo lo relleno: 165 °F\nCarne molida: 155 °F, 17 segundos\nHuevos que no se sirven enseguida: 155 °F, 17 segundos\nHuevos para servir ya: 145 °F, 15 segundos\nPescado: 145 °F, 15 segundos\nRes y cerdo enteros: 145 °F, 15 segundos\nVegetales, arroz y pasta que se mantienen calientes: 135 °F\nCon personas mayores:\nNada crudo ni a medio cocer\nYema líquida solo con huevo pasteurizado, y si mi cocina lo permite\nFuente:\nAgricultura de Carolina del Sur y código de la FDA","at":1798726000000,"ref":true},{"id":"ref-guardar","s":"temperaturas","p":16,"t":"Nevera y comida caliente","x":"Para guardar:\nNevera: 41 °F o menos\nCongelador: 0 °F o menos\nComida caliente: 135 °F o más\nEntre 41 y 135 grados crecen las bacterias\nEnfriar lo cocido:\nDe 135 a 70 grados en 2 horas\nDe 70 a 41 grados en 4 horas más\nEnvases llanos, trozos pequeños o baño de hielo\nRecalentar:\nEn menos de 2 horas, hasta: 165 °F","at":1798726000000,"ref":true},{"id":"ref-termometro","s":"temperaturas","p":17,"t":"Usar el termómetro","x":"Limpiarlo y desinfectarlo antes y después de cada comida\nMeterlo en la parte más gruesa, sin tocar hueso\nEsperar a que el número no se mueva\nPara saber si marca bien:\nVaso con hielo picado y agua, y mover\nMeterlo 2 pulgadas sin tocar el vaso, 30 segundos\nDebe marcar: 32 °F\nSi no, avisar y usar otro","at":1798726000000,"ref":true},{"id":"ej-ingles","s":"cocina","p":23,"t":"Palabras en inglés","x":"Behind! = voy detrás de ti\nCorner! = voy por la esquina\nHot! = llevo algo caliente\nHeard = entendido\nPrep date = día que se preparó\nUse by = usar antes de","at":1798723972000,"ej":true},{"id":"ej-desayuno","s":"cocina","p":25,"t":"Montar el desayuno","x":"Llegar, lavarme las manos, delantal\nEncender la plancha\nSacar huevos, pan, mantequilla\nRevisar etiquetas antes de usar\nPreguntar: ¿qué falta para hoy?","at":1798723972000,"ej":true},{"id":"ej-huevos","s":"cocina","p":32,"t":"Huevos revueltos","x":"Para 1 plato:\n2 huevos\n1 cucharada de leche\nMantequilla, sal\nPasos:\nBatir bien\nFuego medio, mover despacio\nSacar cuando no quede líquido\nOjo:\nAquí va lo que me corrijan","at":1798723972000,"ej":true},{"id":"ej-margarita","s":"bar","p":47,"t":"Margarita","x":"Medidas:\n2 oz de tequila\n1 oz de triple sec\n1 oz de jugo de lima\nSal en el borde\nPasos:\nAgitar con hielo\nColar en vaso con hielo nuevo\nOjo:\n¿Cuál es la receta de la casa?","at":1798723972000,"ej":true},{"id":"ej-abrirbar","s":"bar","p":50,"t":"Abrir y cerrar el bar","x":"Al abrir:\nLlenar el hielo\nCortar limas y limones\nContar vasos limpios\nAl cerrar:\nEtiquetar la fruta que sobró\nLimpiar la barra\nAnotar qué botella se acabó","at":1798723972000,"ej":true},{"id":"ej-etiqueta","s":"nevera","p":63,"t":"Etiqueta de comida","x":"7 días como máximo (regla FDA); el día que se preparó es el día 1\nNevera a 41 °F o menos\nSi mi cocina usa menos días, manda la regla de mi cocina\nSin etiqueta: preguntar antes de usar","at":1798723972000,"ej":true,"dib":"etiqueta"},{"id":"ej-orden","s":"nevera","p":65,"t":"Orden de la nevera","x":"Lo crudo nunca encima de lo listo\nAl frente, lo que vence primero\nAtrás, lo que acaba de llegar","at":1798723972000,"ej":true,"dib":"nevera"},{"id":"ej-limpieza","s":"nevera","p":67,"t":"Limpieza al cerrar","x":"Limpiar derrames de la nevera\nBotar lo vencido (avisar antes)\nDesinfectar mesas y tablas\nBarrer y pasar mopa\nSacar la basura","at":1798723972000,"ej":true},{"id":"ej-equipo","s":"nombres","p":77,"t":"Equipo","x":"Chef: ________\nEncargado del bar: ________\nQuién me entrena: ________\nSi falta algo, le aviso a: ________\nLa lista de alergias está en: ________","at":1798723972000,"ej":true},{"id":"ej-horarios","s":"nombres","p":79,"t":"Mis horarios","x":"Lunes: ________\nMartes: ________\nMiércoles: ________\nJueves: ________\nViernes: ________\nSábado: ________\nDomingo: ________","at":1798723972000,"ej":true},{"id":"ej-hoy","s":"rapido","p":89,"t":"Lo de hoy","x":"Los panes van en el estante 2 (ya está en Cocina)\nMargarita sin sal si la piden (ya está en Bar)\nPreguntar cómo se apaga la freidora","at":1798723972000,"ej":true}]};
+async function start(){
+ const q=location.search;try{history.replaceState({v:view},'',location.pathname)}catch{}
+ draw();plan();
+ try{await leer();if(!secs.length&&!store.get('iniciada',false))await reemplazar(EJ.s,EJ.p).then(leer);store.set('iniciada',true)}
+ catch{say('Este navegador no deja guardar apuntes. Ábrela en Chrome, sin modo incógnito.');return}
+ listo=true;repinta();estado();
+ const d=store.get('borrador',null),r=store.get('respaldo',0),c=store.get('cambio',0);
+ if(q.includes('nueva')&&secs.length)A.nueva(sec('rapido')?'rapido':'');
+ else if(sec(q.match(/sec=([\w-]+)/)?.[1]))A.sec(q.match(/sec=([\w-]+)/)[1]);
+ else if(q.includes('buscar')){$('q').focus();say('Escribe la palabra que buscas.')}
+ else if(d?.b&&secs.length){if(!d.nuevo&&!pag(d.id))d.nuevo=true;editar(d);toast('Recuperé lo que estabas escribiendo.')}
+ else{say('Toca un título para ir a su página, o el + para escribir una nueva.');if(c>r&&Date.now()-(r||store.get('primer',c))>7*DIA)toast('Llevas más de una semana sin respaldo.','Guardar',respaldar)}
+}
+start();
+}</script>
+</body>
+</html>
