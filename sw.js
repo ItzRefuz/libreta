@@ -2,8 +2,7 @@
 // Cuando hay señal, revisa si index.html cambió y avisa a la página.
 const C = 'libreta';
 const F = ['./', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'icono-borde-512.png',
-  'barlow-latin-400-normal.woff2', 'barlow-latin-500-normal.woff2', 'barlow-latin-600-normal.woff2', 'barlow-latin-700-normal.woff2',
-  'barlow-condensed-latin-600-normal.woff2', 'barlow-condensed-latin-700-normal.woff2', 'patrick-hand-latin-400-normal.woff2'];
+  'manrope-latin-wght-normal.woff2'];
 const inicio = new URL('./', self.registration.scope).href;
 
 self.addEventListener('install', e => {
