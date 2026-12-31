@@ -2,7 +2,7 @@
 
 Libreta de apuntes para el teléfono. Se instala desde Chrome, abre sin internet y guarda todo dentro del teléfono.
 
-**Los apuntes nunca están en este repositorio.** Aquí solo está el programa y unos apuntes de ejemplo.
+**Los apuntes nunca están en este repositorio.** Aquí solo está el programa, con las secciones vacías.
 
 ## Archivos
 
